@@ -26,6 +26,42 @@ function normalizeAnswer(value?: string) {
     .toLowerCase();
 }
 
+function splitAnswerParts(value?: string) {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return [];
+
+  if (trimmed.includes("\n")) {
+    return trimmed
+      .split("\n")
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  if (/^[A-G](\s*[,/]\s*[A-G])+$/i.test(trimmed)) {
+    return trimmed
+      .split(/[,/]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  return [trimmed];
+}
+
+function canonicalAnswerPart(value: string) {
+  const labelMatch = value.trim().match(/^([A-G])(?:[.)]\s+.*)?$/i);
+  return labelMatch ? labelMatch[1].toUpperCase() : normalizeAnswer(value);
+}
+
+function isAnswerCorrect(userAnswer: string | undefined, correctAnswer: string) {
+  const userSet = new Set(splitAnswerParts(userAnswer).map(canonicalAnswerPart));
+  const correctSet = new Set(
+    splitAnswerParts(correctAnswer).map(canonicalAnswerPart)
+  );
+
+  if (userSet.size === 0 || userSet.size !== correctSet.size) return false;
+  return Array.from(correctSet).every((part) => userSet.has(part));
+}
+
 export async function POST(req: Request) {
   const {
     title,
@@ -48,10 +84,9 @@ export async function POST(req: Request) {
   const questionSummary = questions
     .map((question, index) => {
       const userAnswer = answers[question.id] || "(blank)";
-      const result =
-        normalizeAnswer(userAnswer) === normalizeAnswer(question.answer)
-          ? "correct"
-          : "incorrect";
+      const result = isAnswerCorrect(userAnswer, question.answer)
+        ? "correct"
+        : "incorrect";
       return [
         `${index + 1}. ${question.prompt}`,
         `Student answer: ${userAnswer}`,

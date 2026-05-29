@@ -70,8 +70,57 @@ function normalizeAnswer(value?: string) {
     .toLowerCase();
 }
 
+function splitAnswerParts(value?: string) {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return [];
+
+  if (trimmed.includes("\n")) {
+    return trimmed
+      .split("\n")
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  if (/^[A-G](\s*[,/]\s*[A-G])+$/i.test(trimmed)) {
+    return trimmed
+      .split(/[,/]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  return [trimmed];
+}
+
+function canonicalAnswerPart(value: string) {
+  const labelMatch = value.trim().match(/^([A-G])(?:[.)]\s+.*)?$/i);
+  return labelMatch ? labelMatch[1].toUpperCase() : normalizeAnswer(value);
+}
+
+function answerSet(value?: string) {
+  return new Set(splitAnswerParts(value).map(canonicalAnswerPart));
+}
+
 function isAnswerCorrect(userAnswer: string | undefined, correctAnswer: string) {
-  return normalizeAnswer(userAnswer) === normalizeAnswer(correctAnswer);
+  const userSet = answerSet(userAnswer);
+  const correctSet = answerSet(correctAnswer);
+
+  if (userSet.size === 0 || userSet.size !== correctSet.size) return false;
+  return Array.from(correctSet).every((part) => userSet.has(part));
+}
+
+function isMultiAnswerQuestion(question: ReadingQuestionData) {
+  return (
+    answerSet(question.answer).size > 1 ||
+    /\bchoose\s+(two|three|four)\b/i.test(question.prompt)
+  );
+}
+
+function selectedOptions(value?: string) {
+  return splitAnswerParts(value);
+}
+
+function joinSelectedOptions(options: string[]) {
+  return options.join("\n");
 }
 
 export function ReadingPractice() {
@@ -121,7 +170,9 @@ export function ReadingPractice() {
     };
   }, []);
 
-  const answeredCount = Object.keys(answers).length;
+  const answeredCount = Object.values(answers).filter((answer) =>
+    answer.trim()
+  ).length;
   const totalQuestions = questions.length;
   const score = useMemo(
     () =>
@@ -349,6 +400,9 @@ export function ReadingPractice() {
                 {questions.map((question, index) => {
                   const selected = answers[question.id];
                   const isFreeText = question.options.length === 0;
+                  const isMultiAnswer = isMultiAnswerQuestion(question);
+                  const selectedSet = new Set(selectedOptions(selected));
+                  const correctSet = answerSet(question.answer);
                   const isCorrect = isAnswerCorrect(selected, question.answer);
 
                   return (
@@ -395,25 +449,47 @@ export function ReadingPractice() {
                           ) : (
                             <div className="mt-3 space-y-2">
                               {question.options.map((option) => {
-                              const isSelected = selected === option;
+                              const isSelected = isMultiAnswer
+                                ? selectedSet.has(option)
+                                : selected === option;
                               const showCorrect =
-                                submitted && isAnswerCorrect(option, question.answer);
+                                submitted &&
+                                correctSet.has(canonicalAnswerPart(option));
                               const showWrong =
                                 submitted &&
                                 isSelected &&
-                                !isAnswerCorrect(option, question.answer);
+                                !correctSet.has(canonicalAnswerPart(option));
 
                               return (
                                 <button
                                   key={option}
                                   type="button"
                                   disabled={submitted}
-                                  onClick={() =>
-                                    setAnswers((prev) => ({
-                                      ...prev,
-                                      [question.id]: option,
-                                    }))
-                                  }
+                                  onClick={() => {
+                                    setAnswers((prev) => {
+                                      if (!isMultiAnswer) {
+                                        return { ...prev, [question.id]: option };
+                                      }
+
+                                      const next = new Set(
+                                        selectedOptions(prev[question.id])
+                                      );
+                                      if (next.has(option)) {
+                                        next.delete(option);
+                                      } else {
+                                        next.add(option);
+                                      }
+
+                                      const nextAnswers = { ...prev };
+                                      if (next.size === 0) {
+                                        delete nextAnswers[question.id];
+                                      } else {
+                                        nextAnswers[question.id] =
+                                          joinSelectedOptions(Array.from(next));
+                                      }
+                                      return nextAnswers;
+                                    });
+                                  }}
                                   className={`flex w-full items-start gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors ${
                                     showCorrect
                                       ? "border-emerald-500/50 bg-emerald-500/10"
@@ -431,7 +507,9 @@ export function ReadingPractice() {
                                       <XCircle className="size-4 text-destructive" />
                                     ) : (
                                       <span
-                                        className={`size-3 rounded-full border ${
+                                        className={`size-3 ${
+                                          isMultiAnswer ? "rounded-[3px]" : "rounded-full"
+                                        } border ${
                                           isSelected
                                             ? "border-primary bg-primary"
                                             : "border-muted-foreground/40"
