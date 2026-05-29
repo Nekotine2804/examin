@@ -166,6 +166,7 @@ export interface Translations {
     noScriptDuringTest: string;
     transcript: string;
     typeYourAnswer: string;
+    chooseAnswers: string;
     readingFallbackOverview: string;
     listeningFallbackOverview: string;
     readingFallbackStrategy: string;
@@ -393,6 +394,7 @@ export const translations: Record<Language, Translations> = {
       noScriptDuringTest: "Use the audio player to answer the questions. No script is shown during the test.",
       transcript: "Transcript",
       typeYourAnswer: "Type your answer",
+      chooseAnswers: "Choose {count} answers.",
       readingFallbackOverview: "Your answers have been checked, but AI feedback is unavailable right now.",
       listeningFallbackOverview: "Your answers have been checked, but AI feedback is unavailable right now.",
       readingFallbackStrategy: "Review each explanation and identify the exact sentence in the passage that supports the correct answer.",
@@ -618,6 +620,7 @@ export const translations: Record<Language, Translations> = {
       noScriptDuringTest: "Dùng audio player để trả lời câu hỏi. Script không được hiển thị trong lúc làm bài.",
       transcript: "Transcript",
       typeYourAnswer: "Nhập đáp án",
+      chooseAnswers: "Chọn {count} đáp án.",
       readingFallbackOverview: "Đáp án của bạn đã được kiểm tra, nhưng hiện chưa có nhận xét AI.",
       listeningFallbackOverview: "Đáp án của bạn đã được kiểm tra, nhưng hiện chưa có nhận xét AI.",
       readingFallbackStrategy: "Xem lại từng giải thích và xác định câu trong bài đọc hỗ trợ đáp án đúng.",

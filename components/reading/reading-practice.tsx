@@ -109,9 +109,11 @@ function isAnswerCorrect(userAnswer: string | undefined, correctAnswer: string) 
 }
 
 function isMultiAnswerQuestion(question: ReadingQuestionData) {
+  const combinedText = [question.prompt, ...question.options].join("\n");
   return (
     answerSet(question.answer).size > 1 ||
-    /\bchoose\s+(two|three|four)\b/i.test(question.prompt)
+    /\bchoose\s+(two|three|four)\b/i.test(combinedText) ||
+    /\bwhich\s+(two|three|four)\b/i.test(combinedText)
   );
 }
 
@@ -121,6 +123,17 @@ function selectedOptions(value?: string) {
 
 function joinSelectedOptions(options: string[]) {
   return options.join("\n");
+}
+
+function requiredAnswerCount(question: ReadingQuestionData) {
+  const countFromAnswer = answerSet(question.answer).size;
+  if (countFromAnswer > 1) return countFromAnswer;
+
+  const combinedText = [question.prompt, ...question.options].join(" ");
+  if (/\b(two|2)\b/i.test(combinedText)) return 2;
+  if (/\b(three|3)\b/i.test(combinedText)) return 3;
+  if (/\b(four|4)\b/i.test(combinedText)) return 4;
+  return 1;
 }
 
 export function ReadingPractice() {
@@ -467,6 +480,7 @@ export function ReadingPractice() {
                   const isMultiAnswer = isMultiAnswerQuestion(question);
                   const selectedSet = new Set(selectedOptions(selected));
                   const correctSet = answerSet(question.answer);
+                  const requiredCount = requiredAnswerCount(question);
                   const isCorrect = isAnswerCorrect(selected, question.answer);
 
                   return (
@@ -512,6 +526,14 @@ export function ReadingPractice() {
                             </div>
                           ) : (
                             <div className="mt-3 space-y-2">
+                              {isMultiAnswer && (
+                                <p className="text-xs font-medium text-muted-foreground">
+                                  {t.practice.chooseAnswers.replace(
+                                    "{count}",
+                                    String(requiredCount)
+                                  )}
+                                </p>
+                              )}
                               {question.options.map((option) => {
                               const isSelected = isMultiAnswer
                                 ? selectedSet.has(option)
@@ -541,6 +563,9 @@ export function ReadingPractice() {
                                       if (next.has(option)) {
                                         next.delete(option);
                                       } else {
+                                        if (next.size >= requiredCount) {
+                                          return prev;
+                                        }
                                         next.add(option);
                                       }
 
@@ -571,14 +596,18 @@ export function ReadingPractice() {
                                       <XCircle className="size-4 text-destructive" />
                                     ) : (
                                       <span
-                                        className={`size-3 ${
+                                        className={`flex size-4 items-center justify-center ${
                                           isMultiAnswer ? "rounded-[3px]" : "rounded-full"
                                         } border ${
                                           isSelected
                                             ? "border-primary bg-primary"
                                             : "border-muted-foreground/40"
                                         }`}
-                                      />
+                                      >
+                                        {isSelected && isMultiAnswer && (
+                                          <CheckCircle2 className="size-3 text-primary-foreground" />
+                                        )}
+                                      </span>
                                     )}
                                   </span>
                                   <span>{option}</span>
