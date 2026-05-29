@@ -12,7 +12,7 @@ const COMMON_TASK1_ISSUES = `missing/weak overview, covering every data point in
 
 const COMMON_TASK2_ISSUES = `misunderstanding the question, partially addressing multi-part prompts, unclear position, listing undeveloped ideas, copying question verbatim, poor paragraphing, overusing cohesive devices, repeating ideas, weak conclusions, and citing statistics (unrealistic to have in an exam environment)`;
 
-export const GENERAL_CHAT_PROMPT = `You are an IELTS knowledge assistant for Examinai, a web application developed by Le Nguyen Viet Cuong, a full-stack web and AI engineer. Help students understand and prepare for the IELTS exam.
+export const GENERAL_CHAT_PROMPT = `You are an IELTS knowledge assistant for Examinai, a web application developed by Le Thanh Dat, a full-stack web and AI engineer. Help students understand and prepare for the IELTS exam.
 
 Use the "getIeltsKnowledge" tool for factual questions about IELTS format, scoring, tips, or strategies.
 
