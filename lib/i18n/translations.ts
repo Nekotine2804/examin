@@ -29,8 +29,12 @@ export interface Translations {
     howCanIHelpSubtitle: string;
     writing: string;
     speaking: string;
+    reading: string;
+    listening: string;
     writingDescription: string;
     speakingDescription: string;
+    readingDescription: string;
+    listeningDescription: string;
     noMessages: string;
     typeMessage: string;
     linkCopied: string;
@@ -126,6 +130,95 @@ export interface Translations {
     welcome: string;
     recommended: string;
   };
+  practice: {
+    ieltsReading: string;
+    ieltsListening: string;
+    listeningLab: string;
+    passage: string;
+    questions: string;
+    answerSheet: string;
+    answered: string;
+    readingDataNotReady: string;
+    listeningDataNotReady: string;
+    readingDataMissing: string;
+    listeningDataMissing: string;
+    backToChat: string;
+    aiReadingFeedback: string;
+    aiListeningFeedback: string;
+    reviewingAnswers: string;
+    strengths: string;
+    focusAreas: string;
+    strategy: string;
+    correct: string;
+    review: string;
+    section: string;
+    audioConsole: string;
+    stopAudio: string;
+    playDemoAudio: string;
+    seedAudioNote: string;
+    noAudioAttached: string;
+    answerProgress: string;
+    transcriptLocked: string;
+    noScriptDuringTest: string;
+    transcript: string;
+    typeYourAnswer: string;
+    readingFallbackOverview: string;
+    listeningFallbackOverview: string;
+    readingFallbackStrategy: string;
+    listeningFallbackTranscriptStrategy: string;
+    listeningFallbackAudioStrategy: string;
+  };
+  admin: {
+    title: string;
+    subtitle: string;
+    createWriting: string;
+    createSpeaking: string;
+    createReading: string;
+    createListening: string;
+    description: string;
+    saveExam: string;
+    writingCreated: string;
+    speakingCreated: string;
+    readingCreated: string;
+    listeningCreated: string;
+    signInRequired: string;
+    failedWriting: string;
+    failedSpeaking: string;
+    failedReading: string;
+    failedListening: string;
+    testTitle: string;
+    taskNumber: string;
+    partNumber: string;
+    imageUrl: string;
+    sourceUrl: string;
+    questionContent: string;
+    passageTitle: string;
+    difficulty: string;
+    passageText: string;
+    sections: string;
+    addSection: string;
+    section: string;
+    sectionNumber: string;
+    sectionTitle: string;
+    audioUrl: string;
+    privateTranscript: string;
+    importPdf: string;
+    importingPdf: string;
+    pdfImported: string;
+    pdfImportFailed: string;
+    audioUrlPlaceholder: string;
+    privateTranscriptPlaceholder: string;
+    speakingContentPlaceholder: string;
+    questions: string;
+    addQuestion: string;
+    question: string;
+    questionType: string;
+    correctAnswer: string;
+    questionText: string;
+    options: string;
+    optionsPlaceholder: string;
+    explanation: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -155,11 +248,15 @@ export const translations: Record<Language, Translations> = {
     },
     chat: {
       howCanIHelp: "How can I help with your IELTS today?",
-      howCanIHelpSubtitle: "Click on the Speaking or Writing card to start practicing, or ask any question by sending a message",
+      howCanIHelpSubtitle: "Choose a skill card to start practicing, or ask any question by sending a message",
       writing: "Writing",
       speaking: "Speaking",
+      reading: "Reading",
+      listening: "Listening",
       writingDescription: "Take a timed test or submit an existing essay for detailed feedback.",
       speakingDescription: "Practice with an AI examiner that asks questions and gives real-time feedback.",
+      readingDescription: "Practice passage-based questions with instant answer review.",
+      listeningDescription: "Practice audio-based questions with instant answer review.",
       noMessages: "No messages yet",
       typeMessage: "Send a message...",
       linkCopied: "Link copied to clipboard!",
@@ -255,6 +352,95 @@ export const translations: Record<Language, Translations> = {
       welcome: "Welcome to Examinai",
       recommended: "Recommended",
     },
+    practice: {
+      ieltsReading: "IELTS Reading",
+      ieltsListening: "IELTS Listening",
+      listeningLab: "Listening Lab",
+      passage: "Passage",
+      questions: "Questions",
+      answerSheet: "Answer sheet",
+      answered: "answered",
+      readingDataNotReady: "Reading data not ready",
+      listeningDataNotReady: "Listening data not ready",
+      readingDataMissing: "No Reading data found. Run db/reading-schema.sql and db/seed-reading.sql first.",
+      listeningDataMissing: "No Listening data found. Run db/listening-schema.sql and db/seed-listening.sql first.",
+      backToChat: "Back to chat",
+      aiReadingFeedback: "AI Reading feedback",
+      aiListeningFeedback: "AI Listening feedback",
+      reviewingAnswers: "Reviewing your answers...",
+      strengths: "Strengths",
+      focusAreas: "Focus areas",
+      strategy: "Strategy",
+      correct: "Correct",
+      review: "Review",
+      section: "Section",
+      audioConsole: "Audio console",
+      stopAudio: "Stop audio",
+      playDemoAudio: "Play demo audio",
+      seedAudioNote: "Seed data uses browser speech when no audio URL exists.",
+      noAudioAttached: "No audio URL is attached to this Listening section.",
+      answerProgress: "Answer progress",
+      transcriptLocked: "Transcript is locked until you submit your answers, matching Listening practice behavior.",
+      noScriptDuringTest: "Use the audio player to answer the questions. No script is shown during the test.",
+      transcript: "Transcript",
+      typeYourAnswer: "Type your answer",
+      readingFallbackOverview: "Your answers have been checked, but AI feedback is unavailable right now.",
+      listeningFallbackOverview: "Your answers have been checked, but AI feedback is unavailable right now.",
+      readingFallbackStrategy: "Review each explanation and identify the exact sentence in the passage that supports the correct answer.",
+      listeningFallbackTranscriptStrategy: "Review the transcript and compare it with each explanation. Notice where the speaker corrected or paraphrased key information.",
+      listeningFallbackAudioStrategy: "Review each explanation and replay the audio if available. Notice where the speaker corrected or paraphrased key information.",
+    },
+    admin: {
+      title: "Exam Admin",
+      subtitle: "Add Writing, Speaking, Reading, and Listening exams to the database.",
+      createWriting: "Create Writing Question",
+      createSpeaking: "Create Speaking Question",
+      createReading: "Create Reading Exam",
+      createListening: "Create Listening Exam",
+      description: "Use the relevant IELTS fields. Options are one per line for Reading and Listening.",
+      saveExam: "Save exam",
+      writingCreated: "Writing question created.",
+      speakingCreated: "Speaking question created.",
+      readingCreated: "Reading exam created.",
+      listeningCreated: "Listening exam created.",
+      signInRequired: "Please sign in before using admin forms.",
+      failedWriting: "Failed to create writing question.",
+      failedSpeaking: "Failed to create speaking question.",
+      failedReading: "Failed to create reading exam.",
+      failedListening: "Failed to create listening exam.",
+      testTitle: "Test title",
+      taskNumber: "Task number",
+      partNumber: "Part number",
+      imageUrl: "Image URL",
+      sourceUrl: "Source URL",
+      questionContent: "Question content",
+      passageTitle: "Passage title",
+      difficulty: "Difficulty",
+      passageText: "Passage text",
+      sections: "Sections",
+      addSection: "Add section",
+      section: "Section",
+      sectionNumber: "Section number",
+      sectionTitle: "Section title",
+      audioUrl: "Audio URL",
+      privateTranscript: "Private transcript",
+      importPdf: "Import PDF",
+      importingPdf: "Importing PDF...",
+      pdfImported: "PDF imported into the form.",
+      pdfImportFailed: "Failed to import PDF.",
+      audioUrlPlaceholder: "Primary source for Listening practice",
+      privateTranscriptPlaceholder: "Optional. Used only for review after submit and AI feedback, not shown before the learner submits.",
+      speakingContentPlaceholder: "For Part 1/3, enter questions line by line. For Part 2, enter the cue card.",
+      questions: "Questions",
+      addQuestion: "Add question",
+      question: "Question",
+      questionType: "Question type",
+      correctAnswer: "Correct answer",
+      questionText: "Question text",
+      options: "Options",
+      optionsPlaceholder: "One option per line",
+      explanation: "Explanation",
+    },
   },
   vi: {
     common: {
@@ -282,11 +468,15 @@ export const translations: Record<Language, Translations> = {
     },
     chat: {
       howCanIHelp: "Mình có thể giúp gì cho bạn về IELTS?",
-      howCanIHelpSubtitle: "Chọn Nói hoặc Viết để bắt đầu luyện tập, hoặc nhắn tin để hỏi mình bất cứ điều gì nhé",
+      howCanIHelpSubtitle: "Chọn một kỹ năng để bắt đầu luyện tập, hoặc nhắn tin để hỏi mình bất cứ điều gì nhé",
       writing: "Viết",
       speaking: "Nói",
+      reading: "Đọc",
+      listening: "Nghe",
       writingDescription: "Làm bài thi thử hoặc nộp bài viết có sẵn để nhận phản hồi chi tiết.",
       speakingDescription: "Luyện tập với giám khảo AI, trả lời và nhận phản hồi ngay lập tức.",
+      readingDescription: "Luyện câu hỏi theo bài đọc và xem đáp án ngay.",
+      listeningDescription: "Luyện câu hỏi theo audio và xem đáp án ngay.",
       noMessages: "Chưa có tin nhắn",
       typeMessage: "Gửi tin nhắn...",
       linkCopied: "Đã sao chép liên kết!",
@@ -381,6 +571,95 @@ export const translations: Record<Language, Translations> = {
       signInBenefits: "Đăng nhập để lưu tiến trình, theo dõi điểm số và xem lại lịch sử luyện tập trên mọi thiết bị.",
       welcome: "Chào mừng đến với Examinai",
       recommended: "Đề xuất",
+    },
+    practice: {
+      ieltsReading: "IELTS Reading",
+      ieltsListening: "IELTS Listening",
+      listeningLab: "Phòng luyện nghe",
+      passage: "Bài đọc",
+      questions: "Câu hỏi",
+      answerSheet: "Phiếu trả lời",
+      answered: "đã trả lời",
+      readingDataNotReady: "Dữ liệu Reading chưa sẵn sàng",
+      listeningDataNotReady: "Dữ liệu Listening chưa sẵn sàng",
+      readingDataMissing: "Chưa có dữ liệu Reading. Hãy chạy db/reading-schema.sql và db/seed-reading.sql trước.",
+      listeningDataMissing: "Chưa có dữ liệu Listening. Hãy chạy db/listening-schema.sql và db/seed-listening.sql trước.",
+      backToChat: "Quay lại chat",
+      aiReadingFeedback: "Nhận xét Reading từ AI",
+      aiListeningFeedback: "Nhận xét Listening từ AI",
+      reviewingAnswers: "Đang xem lại câu trả lời...",
+      strengths: "Điểm mạnh",
+      focusAreas: "Cần tập trung",
+      strategy: "Chiến lược",
+      correct: "Đúng",
+      review: "Xem lại",
+      section: "Section",
+      audioConsole: "Bảng phát audio",
+      stopAudio: "Dừng audio",
+      playDemoAudio: "Phát audio mẫu",
+      seedAudioNote: "Dữ liệu mẫu dùng giọng đọc của trình duyệt khi chưa có audio URL.",
+      noAudioAttached: "Section Listening này chưa có audio URL.",
+      answerProgress: "Tiến độ trả lời",
+      transcriptLocked: "Transcript bị khóa cho đến khi bạn nộp bài, đúng với cách luyện Listening.",
+      noScriptDuringTest: "Dùng audio player để trả lời câu hỏi. Script không được hiển thị trong lúc làm bài.",
+      transcript: "Transcript",
+      typeYourAnswer: "Nhập đáp án",
+      readingFallbackOverview: "Đáp án của bạn đã được kiểm tra, nhưng hiện chưa có nhận xét AI.",
+      listeningFallbackOverview: "Đáp án của bạn đã được kiểm tra, nhưng hiện chưa có nhận xét AI.",
+      readingFallbackStrategy: "Xem lại từng giải thích và xác định câu trong bài đọc hỗ trợ đáp án đúng.",
+      listeningFallbackTranscriptStrategy: "Xem lại transcript và so sánh với từng giải thích. Chú ý nơi người nói sửa thông tin hoặc paraphrase.",
+      listeningFallbackAudioStrategy: "Xem lại từng giải thích và nghe lại audio nếu có. Chú ý nơi người nói sửa thông tin hoặc paraphrase.",
+    },
+    admin: {
+      title: "Quản trị đề thi",
+      subtitle: "Thêm đề Writing, Speaking, Reading và Listening vào cơ sở dữ liệu.",
+      createWriting: "Tạo câu hỏi Writing",
+      createSpeaking: "Tạo câu hỏi Speaking",
+      createReading: "Tạo đề Reading",
+      createListening: "Tạo đề Listening",
+      description: "Nhập đúng trường cho từng kỹ năng IELTS. Options nhập mỗi dòng một lựa chọn cho Reading và Listening.",
+      saveExam: "Lưu đề",
+      writingCreated: "Đã tạo câu hỏi Writing.",
+      speakingCreated: "Đã tạo câu hỏi Speaking.",
+      readingCreated: "Đã tạo đề Reading.",
+      listeningCreated: "Đã tạo đề Listening.",
+      signInRequired: "Vui lòng đăng nhập trước khi dùng form admin.",
+      failedWriting: "Không thể tạo câu hỏi Writing.",
+      failedSpeaking: "Không thể tạo câu hỏi Speaking.",
+      failedReading: "Không thể tạo đề Reading.",
+      failedListening: "Không thể tạo đề Listening.",
+      testTitle: "Tên bài thi",
+      taskNumber: "Task",
+      partNumber: "Part",
+      imageUrl: "URL hình ảnh",
+      sourceUrl: "URL nguồn",
+      questionContent: "Nội dung câu hỏi",
+      passageTitle: "Tiêu đề bài đọc",
+      difficulty: "Độ khó",
+      passageText: "Nội dung bài đọc",
+      sections: "Các section",
+      addSection: "Thêm section",
+      section: "Section",
+      sectionNumber: "Số section",
+      sectionTitle: "Tiêu đề section",
+      audioUrl: "Audio URL",
+      privateTranscript: "Transcript riêng tư",
+      importPdf: "Nhập từ PDF",
+      importingPdf: "Đang nhập PDF...",
+      pdfImported: "Đã nhập PDF vào form.",
+      pdfImportFailed: "Không thể nhập PDF.",
+      audioUrlPlaceholder: "Nguồn chính cho bài luyện Listening",
+      privateTranscriptPlaceholder: "Không bắt buộc. Chỉ dùng để xem lại sau khi nộp và hỗ trợ nhận xét AI, không hiển thị trước khi người học nộp bài.",
+      speakingContentPlaceholder: "Với Part 1/3, nhập từng câu hỏi theo dòng. Với Part 2, nhập cue card.",
+      questions: "Câu hỏi",
+      addQuestion: "Thêm câu hỏi",
+      question: "Câu hỏi",
+      questionType: "Loại câu hỏi",
+      correctAnswer: "Đáp án đúng",
+      questionText: "Nội dung câu hỏi",
+      options: "Lựa chọn",
+      optionsPlaceholder: "Mỗi dòng một lựa chọn",
+      explanation: "Giải thích",
     },
   },
 };

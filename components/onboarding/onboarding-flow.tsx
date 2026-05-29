@@ -75,7 +75,7 @@ export function OnboardingFlow({ open, onComplete }: OnboardingFlowProps) {
   async function handleGoogleSignIn() {
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/chat` },
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
   }
 

@@ -90,6 +90,67 @@ export interface SpeakingFeedback {
   nextQuestionPartNumber: string | null;
 }
 
+// Reading
+
+export type ReadingQuestionType =
+  | "multiple-choice"
+  | "true-false-not-given"
+  | "yes-no-not-given"
+  | "matching-headings"
+  | "matching-information"
+  | "matching-features"
+  | "matching-sentence-endings"
+  | "sentence-completion"
+  | "summary-completion"
+  | "table-completion"
+  | "flow-chart-completion"
+  | "diagram-label"
+  | "choose-a-title"
+  | "short-answer"
+  | "classification";
+
+export interface ReadingQuestionData {
+  id: string;
+  type: ReadingQuestionType;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface ReadingAssessmentFeedback {
+  overview: string;
+  strengths: string[];
+  weaknesses: string[];
+  strategyAdvice: string[];
+}
+
+// Listening
+
+export type ListeningQuestionType =
+  | "multiple-choice"
+  | "form-completion"
+  | "note-completion"
+  | "sentence-completion"
+  | "matching"
+  | "map-label";
+
+export interface ListeningQuestionData {
+  id: string;
+  type: ListeningQuestionType;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface ListeningAssessmentFeedback {
+  overview: string;
+  strengths: string[];
+  weaknesses: string[];
+  strategyAdvice: string[];
+}
+
 // Chat
 
 export interface ChatMessageDisplay {

@@ -1,10 +1,10 @@
-import { getProfile, updateSpeakingAutoplay } from "@/lib/db/queries";
+import { getProfile, updateSpeakingAutoplay, upsertProfile } from "@/lib/db/queries";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const userId = searchParams.get("userId");
   if (!userId) return Response.json(null);
-  const profile = await getProfile(userId);
+  const profile = (await getProfile(userId)) ?? (await upsertProfile({ id: userId }));
   return Response.json(profile ?? null);
 }
 

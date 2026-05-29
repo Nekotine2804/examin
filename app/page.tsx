@@ -8,6 +8,7 @@ import RobotIcon from "@/components/icons/logo";
 import { USFlag, VietnamFlag } from "@/components/icons/flags";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase/client";
+import { getPostLoginPath } from "@/lib/auth/redirect";
 
 const TRANSLATIONS = {
   EN: {
@@ -148,9 +149,9 @@ export default function Home() {
   const t = TRANSLATIONS[language];
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
       if (data.user) {
-        router.replace("/chat");
+        router.replace(await getPostLoginPath(data.user));
       } else {
         setAuthChecked(true);
       }
@@ -243,6 +244,7 @@ export default function Home() {
             <Button
               size="lg"
               className="font-heading px-7 py-3 text-base font-semibold"
+              nativeButton={false}
               render={<a href="/chat" />}
             >
               {t.getStarted}

@@ -111,6 +111,7 @@ export default function NotFound() {
           <Button
             size="lg"
             className="font-heading px-7 py-3 text-base font-semibold"
+            nativeButton={false}
             render={<a href="/" />}
           >
             <Home className="mr-1 size-4" />

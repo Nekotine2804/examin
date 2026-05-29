@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { useI18n } from "@/lib/i18n/provider";
@@ -17,19 +17,6 @@ interface ChatMessagesProps {
   messages: ChatMessage[];
   isLoading: boolean;
   isSearchingKnowledge?: boolean;
-}
-
-function AnimatedDots() {
-  const [count, setCount] = useState(1);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCount((prev) => (prev % 3) + 1);
-    }, 400);
-    return () => clearInterval(interval);
-  }, []);
-
-  return <span className="inline-block w-4 text-left">{".".repeat(count)}</span>;
 }
 
 export function ChatMessages({ messages, isLoading, isSearchingKnowledge }: ChatMessagesProps) {
@@ -64,10 +51,17 @@ export function ChatMessages({ messages, isLoading, isSearchingKnowledge }: Chat
             <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted">
               <RobotIcon className="size-4 fill-foreground" />
             </div>
-            <div className="rounded-2xl bg-muted px-4 py-2.5">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Search className="size-3.5 animate-pulse" />
-                <span>{t.chat.searchingKnowledge}<AnimatedDots /></span>
+            <div className="rounded-2xl bg-muted px-3 py-2">
+              <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                <div className="size-8 shrink-0 overflow-hidden">
+                  <DotLottieReact
+                    src="/animations/question-bank.lottie"
+                    loop
+                    autoplay
+                    className="h-full w-full"
+                  />
+                </div>
+                <span>{t.chat.searchingKnowledge}</span>
               </div>
             </div>
           </div>

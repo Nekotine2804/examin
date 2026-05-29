@@ -4,10 +4,15 @@ import {
   messages,
   writingQuestions,
   speakingQuestions,
+  readingPassages,
+  readingQuestions,
+  listeningTests,
+  listeningSections,
+  listeningQuestions,
   ieltsKnowledge,
   profiles,
 } from "./schema";
-import { eq, sql, desc, asc } from "drizzle-orm";
+import { eq, sql, desc, asc, ilike, or } from "drizzle-orm";
 
 // Writing questions
 
@@ -57,10 +62,90 @@ export async function getRandomSpeakingQuestions(
   return results;
 }
 
+// Reading passages/questions
+
+export async function getRandomReadingPassage() {
+  const [passage] = await db
+    .select()
+    .from(readingPassages)
+    .orderBy(sql`RANDOM()`)
+    .limit(1);
+
+  if (!passage) return null;
+
+  const questions = await db
+    .select()
+    .from(readingQuestions)
+    .where(eq(readingQuestions.passageId, passage.id))
+    .orderBy(asc(readingQuestions.orderIndex));
+
+  return { passage, questions };
+}
+
+// Listening tests/sections/questions
+
+export async function getRandomListeningSection() {
+  const [section] = await db
+    .select({
+      id: listeningSections.id,
+      testId: listeningSections.testId,
+      sectionNumber: listeningSections.sectionNumber,
+      title: listeningSections.title,
+      audioUrl: listeningSections.audioUrl,
+      transcript: listeningSections.transcript,
+      testTitle: listeningTests.title,
+      difficulty: listeningTests.difficulty,
+    })
+    .from(listeningSections)
+    .innerJoin(listeningTests, eq(listeningSections.testId, listeningTests.id))
+    .orderBy(sql`RANDOM()`)
+    .limit(1);
+
+  if (!section) return null;
+
+  const questions = await db
+    .select()
+    .from(listeningQuestions)
+    .where(eq(listeningQuestions.sectionId, section.id))
+    .orderBy(asc(listeningQuestions.orderIndex));
+
+  return { section, questions };
+}
+
 // IELTS Knowledge
 
 export async function getIeltsKnowledge() {
   return db.select().from(ieltsKnowledge);
+}
+
+export async function searchIeltsKnowledge(query: string) {
+  const normalizedQuery = query.trim();
+
+  if (!normalizedQuery) {
+    return db.select().from(ieltsKnowledge).limit(5);
+  }
+
+  const terms = normalizedQuery
+    .split(/\s+/)
+    .map((term) => term.replace(/[^\w]/g, ""))
+    .filter((term) => term.length > 2)
+    .slice(0, 8);
+  const patterns = (terms.length ? terms : [normalizedQuery]).map(
+    (term) => `%${term}%`
+  );
+
+  return db
+    .select()
+    .from(ieltsKnowledge)
+    .where(
+      or(
+        ...patterns.flatMap((pattern) => [
+          ilike(ieltsKnowledge.title, pattern),
+          ilike(ieltsKnowledge.content, pattern),
+        ])
+      )
+    )
+    .limit(5);
 }
 
 export async function getIeltsKnowledgeByTitle(title: string) {
@@ -74,7 +159,7 @@ export async function getIeltsKnowledgeByTitle(title: string) {
 
 export async function createConversation(data: {
   userId?: string;
-  type?: "general" | "writing" | "speaking";
+  type?: "general" | "writing" | "speaking" | "reading" | "listening";
   title?: string;
 }) {
   const [conversation] = await db
@@ -171,6 +256,7 @@ export async function upsertProfile(data: {
   avatarUrl?: string;
   language?: string;
   theme?: string;
+  role?: string;
   speakingAutoplay?: boolean;
 }) {
   const [profile] = await db
@@ -181,6 +267,7 @@ export async function upsertProfile(data: {
       avatarUrl: data.avatarUrl,
       language: data.language || "en",
       theme: data.theme || "light",
+      role: data.role || "user",
       ...(data.speakingAutoplay !== undefined && { speakingAutoplay: data.speakingAutoplay }),
     })
     .onConflictDoUpdate({
@@ -190,6 +277,7 @@ export async function upsertProfile(data: {
         avatarUrl: data.avatarUrl,
         ...(data.language && { language: data.language }),
         ...(data.theme && { theme: data.theme }),
+        ...(data.role && { role: data.role }),
         ...(data.speakingAutoplay !== undefined && { speakingAutoplay: data.speakingAutoplay }),
         updatedAt: new Date(),
       },

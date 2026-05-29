@@ -16,6 +16,8 @@ import {
   PanelLeftOpen,
   PenLine,
   Pencil,
+  BookOpen,
+  Headphones,
   Trash2,
   Check,
   X,
@@ -766,7 +768,7 @@ function ChatPageInner() {
                           </p>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2 mt-4 max-w-2xl mx-auto w-full">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-4 max-w-5xl mx-auto w-full">
                           {/* Writing Card */}
                           <Card
                             className="cursor-pointer hover:border-primary hover:shadow-md hover:bg-primary/[0.02] hover:ring-[3px] hover:ring-primary/20 group overflow-hidden border-[0.5px] rounded-2xl shadow-none py-0 transition-all"
@@ -786,6 +788,56 @@ function ChatPageInner() {
                                   </h3>
                                   <p className="text-sm text-muted-foreground mt-1.5 line-clamp-2">
                                     {t.chat.writingDescription}
+                                  </p>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* Reading Card */}
+                          <Card
+                            className="cursor-pointer hover:border-primary hover:shadow-md hover:bg-primary/[0.02] hover:ring-[3px] hover:ring-primary/20 group overflow-hidden border-[0.5px] rounded-2xl shadow-none py-0 transition-all"
+                            onClick={() => router.push("/reading")}
+                          >
+                            <CardContent className="px-0 py-0">
+                              <div className="flex flex-col h-full">
+                                <div className="w-full flex items-start justify-center">
+                                  <div className="w-44 h-44">
+                                    <DotLottieReact src="/animations/question-bank.lottie" loop autoplay />
+                                  </div>
+                                </div>
+                                <div className="px-6 pb-6">
+                                  <h3 className="font-semibold text-xl flex items-center gap-2">
+                                    <BookOpen className="size-5 text-primary" />
+                                    {t.chat.reading}
+                                  </h3>
+                                  <p className="text-sm text-muted-foreground mt-1.5 line-clamp-2">
+                                    {t.chat.readingDescription}
+                                  </p>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* Listening Card */}
+                          <Card
+                            className="cursor-pointer hover:border-primary hover:shadow-md hover:bg-primary/[0.02] hover:ring-[3px] hover:ring-primary/20 group overflow-hidden border-[0.5px] rounded-2xl shadow-none py-0 transition-all"
+                            onClick={() => router.push("/listening")}
+                          >
+                            <CardContent className="px-0 py-0">
+                              <div className="flex flex-col h-full">
+                                <div className="w-full flex items-start justify-center">
+                                  <div className="w-44 h-44">
+                                    <DotLottieReact src="/animations/listening.lottie" loop autoplay />
+                                  </div>
+                                </div>
+                                <div className="px-6 pb-6">
+                                  <h3 className="font-semibold text-xl flex items-center gap-2">
+                                    <Headphones className="size-5 text-primary" />
+                                    {t.chat.listening}
+                                  </h3>
+                                  <p className="text-sm text-muted-foreground mt-1.5 line-clamp-2">
+                                    {t.chat.listeningDescription}
                                   </p>
                                 </div>
                               </div>

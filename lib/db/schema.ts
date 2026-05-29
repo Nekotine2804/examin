@@ -6,6 +6,7 @@ import {
   text,
   integer,
   boolean,
+  jsonb,
   timestamp,
   index,
 } from "drizzle-orm/pg-core";
@@ -16,6 +17,8 @@ export const conversationTypeEnum = pgEnum("conversation_type", [
   "general",
   "writing",
   "speaking",
+  "reading",
+  "listening",
 ]);
 
 export const messageRoleEnum = pgEnum("message_role", [
@@ -32,6 +35,33 @@ export const speakingPartNumberEnum = pgEnum("speaking_part_number", [
   "3",
 ]);
 
+export const readingQuestionTypeEnum = pgEnum("reading_question_type", [
+  "multiple-choice",
+  "true-false-not-given",
+  "yes-no-not-given",
+  "matching-headings",
+  "matching-information",
+  "matching-features",
+  "matching-sentence-endings",
+  "sentence-completion",
+  "summary-completion",
+  "table-completion",
+  "flow-chart-completion",
+  "diagram-label",
+  "choose-a-title",
+  "short-answer",
+  "classification",
+]);
+
+export const listeningQuestionTypeEnum = pgEnum("listening_question_type", [
+  "multiple-choice",
+  "form-completion",
+  "note-completion",
+  "sentence-completion",
+  "matching",
+  "map-label",
+]);
+
 // ── Profiles ───────────────────────────────────────────────────────────────
 // Linked to Supabase auth.users via id
 
@@ -41,6 +71,7 @@ export const profiles = pgTable("profiles", {
   avatarUrl: text("avatar_url"),
   language: varchar("language", { length: 5 }).default("en").notNull(), // "en" | "vi"
   theme: varchar("theme", { length: 10 }).default("light").notNull(), // "light" | "dark"
+  role: varchar("role", { length: 32 }).default("user").notNull(),
   speakingAutoplay: boolean("speaking_autoplay").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -110,6 +141,83 @@ export const speakingQuestions = pgTable("speaking_questions", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// ── Reading Passages and Questions ──────────────────────────────────────────
+
+export const readingPassages = pgTable("reading_passages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 256 }).notNull(),
+  passageText: text("passage_text").notNull(),
+  sourceUrl: text("source_url"),
+  difficulty: varchar("difficulty", { length: 32 }).default("medium").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const readingQuestions = pgTable(
+  "reading_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    passageId: uuid("passage_id")
+      .notNull()
+      .references(() => readingPassages.id, { onDelete: "cascade" }),
+    questionType: readingQuestionTypeEnum("question_type").notNull(),
+    questionText: text("question_text").notNull(),
+    options: jsonb("options").$type<string[]>(),
+    correctAnswer: text("correct_answer").notNull(),
+    explanation: text("explanation").notNull(),
+    orderIndex: integer("order_index").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [index("reading_questions_passage_id_idx").on(table.passageId)],
+);
+
+// ── Listening Tests, Sections, and Questions ────────────────────────────────
+
+export const listeningTests = pgTable("listening_tests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: varchar("title", { length: 256 }).notNull(),
+  difficulty: varchar("difficulty", { length: 32 }).default("medium").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const listeningSections = pgTable(
+  "listening_sections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    testId: uuid("test_id")
+      .notNull()
+      .references(() => listeningTests.id, { onDelete: "cascade" }),
+    sectionNumber: integer("section_number").notNull(),
+    title: varchar("title", { length: 256 }).notNull(),
+    audioUrl: text("audio_url"),
+    transcript: text("transcript"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [index("listening_sections_test_id_idx").on(table.testId)],
+);
+
+export const listeningQuestions = pgTable(
+  "listening_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sectionId: uuid("section_id")
+      .notNull()
+      .references(() => listeningSections.id, { onDelete: "cascade" }),
+    questionType: listeningQuestionTypeEnum("question_type").notNull(),
+    questionText: text("question_text").notNull(),
+    options: jsonb("options").$type<string[]>(),
+    correctAnswer: text("correct_answer").notNull(),
+    explanation: text("explanation").notNull(),
+    orderIndex: integer("order_index").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [index("listening_questions_section_id_idx").on(table.sectionId)],
+);
+
 // ── IELTS Knowledge Documents ──────────────────────────────────────────────
 
 export const ieltsKnowledge = pgTable("ielts_knowledge", {
@@ -133,5 +241,10 @@ export type NewMessage = typeof messages.$inferInsert;
 
 export type WritingQuestion = typeof writingQuestions.$inferSelect;
 export type SpeakingQuestion = typeof speakingQuestions.$inferSelect;
+export type ReadingPassage = typeof readingPassages.$inferSelect;
+export type ReadingQuestion = typeof readingQuestions.$inferSelect;
+export type ListeningTest = typeof listeningTests.$inferSelect;
+export type ListeningSection = typeof listeningSections.$inferSelect;
+export type ListeningQuestion = typeof listeningQuestions.$inferSelect;
 
 export type IeltsKnowledge = typeof ieltsKnowledge.$inferSelect;
