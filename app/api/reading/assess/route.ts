@@ -9,6 +9,17 @@ const readingAssessmentSchema = z.object({
   strengths: z.array(z.string()),
   weaknesses: z.array(z.string()),
   strategyAdvice: z.array(z.string()),
+  questionReviews: z.array(
+    z.object({
+      questionNumber: z.number(),
+      result: z.enum(["correct", "incorrect"]),
+      studentAnswer: z.string(),
+      correctAnswer: z.string(),
+      feedback: z.string(),
+      evidence: z.string(),
+      strategy: z.string(),
+    })
+  ),
 });
 
 interface ReadingQuestionInput {
@@ -118,6 +129,7 @@ Return:
 - strengths: specific reading strengths shown by the answers
 - weaknesses: specific weaknesses, only if meaningful
 - strategyAdvice: actionable IELTS Reading strategies for the missed question types
+- questionReviews: one short review per question, especially clear for incorrect answers. Include the question number, result, studentAnswer, correctAnswer, a concise feedback sentence, the passage evidence if available, and a strategy for that question type.
 
 Use simple language. Do not use em dashes.`,
   });

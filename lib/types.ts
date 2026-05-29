@@ -123,6 +123,15 @@ export interface ReadingAssessmentFeedback {
   strengths: string[];
   weaknesses: string[];
   strategyAdvice: string[];
+  questionReviews?: {
+    questionNumber: number;
+    result: "correct" | "incorrect";
+    studentAnswer: string;
+    correctAnswer: string;
+    feedback: string;
+    evidence: string;
+    strategy: string;
+  }[];
 }
 
 // Listening
@@ -149,6 +158,15 @@ export interface ListeningAssessmentFeedback {
   strengths: string[];
   weaknesses: string[];
   strategyAdvice: string[];
+  questionReviews?: {
+    questionNumber: number;
+    result: "correct" | "incorrect";
+    studentAnswer: string;
+    correctAnswer: string;
+    feedback: string;
+    evidence: string;
+    strategy: string;
+  }[];
 }
 
 // Chat

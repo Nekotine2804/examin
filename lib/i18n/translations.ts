@@ -149,6 +149,10 @@ export interface Translations {
     strengths: string;
     focusAreas: string;
     strategy: string;
+    questionReview: string;
+    yourAnswer: string;
+    correctAnswer: string;
+    evidence: string;
     correct: string;
     review: string;
     section: string;
@@ -372,6 +376,10 @@ export const translations: Record<Language, Translations> = {
       strengths: "Strengths",
       focusAreas: "Focus areas",
       strategy: "Strategy",
+      questionReview: "Question review",
+      yourAnswer: "Your answer",
+      correctAnswer: "Correct answer",
+      evidence: "Evidence",
       correct: "Correct",
       review: "Review",
       section: "Section",
@@ -593,6 +601,10 @@ export const translations: Record<Language, Translations> = {
       strengths: "Điểm mạnh",
       focusAreas: "Cần tập trung",
       strategy: "Chiến lược",
+      questionReview: "Nhận xét từng câu",
+      yourAnswer: "Đáp án của bạn",
+      correctAnswer: "Đáp án đúng",
+      evidence: "Dẫn chứng",
       correct: "Đúng",
       review: "Xem lại",
       section: "Section",
