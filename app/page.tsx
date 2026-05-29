@@ -151,7 +151,7 @@ export default function Home() {
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       if (data.user) {
-        router.replace(await getPostLoginPath(data.user));
+        router.replace(await getPostLoginPath());
       } else {
         setAuthChecked(true);
       }

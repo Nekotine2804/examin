@@ -85,7 +85,7 @@ export function ReadingPractice() {
   const [isAssessing, setIsAssessing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<ReadingAssessmentFeedback | null>(null);
-  const [timeLeft] = useState(20 * 60);
+  const [timeLeft, setTimeLeft] = useState(20 * 60);
   const assessmentLanguageRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -104,6 +104,7 @@ export function ReadingPractice() {
         setAnswers({});
         setSubmitted(false);
         setAssessment(null);
+        setTimeLeft(20 * 60);
       } catch {
         if (!cancelled) {
           setLoadError(t.practice.readingDataMissing);
@@ -130,6 +131,16 @@ export function ReadingPractice() {
         .length,
     [answers, questions]
   );
+
+  useEffect(() => {
+    if (submitted || !passage || timeLeft <= 0) return;
+
+    const interval = window.setInterval(() => {
+      setTimeLeft((current) => Math.max(0, current - 1));
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [passage, submitted, timeLeft]);
 
   async function assessReading(targetLanguage: typeof language) {
     if (!passage || questions.length === 0) return;
@@ -167,9 +178,16 @@ export function ReadingPractice() {
 
   async function handleSubmit() {
     if (!passage || questions.length === 0) return;
+    if (submitted) return;
     setSubmitted(true);
     await assessReading(language);
   }
+
+  useEffect(() => {
+    if (!passage || submitted || timeLeft > 0) return;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passage, submitted, timeLeft]);
 
   useEffect(() => {
     if (!submitted || !passage || questions.length === 0) return;

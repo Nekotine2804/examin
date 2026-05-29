@@ -9,7 +9,9 @@ import {
   LogOut,
   LogIn,
   Check,
+  Shield,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
 import { supabase } from "@/lib/supabase/client";
 import { USFlag, VietnamFlag } from "@/components/icons/flags";
@@ -28,8 +30,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function UserProfileMenu() {
+  const router = useRouter();
   const { t, language, setLanguage } = useI18n();
   const [user, setUser] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -45,6 +49,27 @@ export function UserProfileMenu() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRole() {
+      if (!user?.id) {
+        setIsAdmin(false);
+        return;
+      }
+
+      const res = await fetch(`/api/profile?userId=${user.id}`);
+      const profile = res.ok ? await res.json() : null;
+      if (!cancelled) setIsAdmin(profile?.role === "admin");
+    }
+
+    loadRole();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     const saved = localStorage.getItem("examinai-theme") || "light";
@@ -68,6 +93,7 @@ export function UserProfileMenu() {
   async function handleSignOut() {
     await supabase.auth.signOut();
     setUser(null);
+    setIsAdmin(false);
   }
 
   return (
@@ -117,13 +143,24 @@ export function UserProfileMenu() {
 
         <DropdownMenuSeparator />
         {user ? (
-          <DropdownMenuItem
-            className="text-destructive cursor-pointer focus:bg-destructive/10 focus:text-destructive gap-2"
-            onClick={handleSignOut}
-          >
-            <LogOut className="size-4" />
-            {t.common.signOut}
-          </DropdownMenuItem>
+          <>
+            {isAdmin && (
+              <DropdownMenuItem
+                className="gap-2"
+                onClick={() => router.push("/admin/exams")}
+              >
+                <Shield className="size-4" />
+                {t.admin.manageExams}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              className="text-destructive cursor-pointer focus:bg-destructive/10 focus:text-destructive gap-2"
+              onClick={handleSignOut}
+            >
+              <LogOut className="size-4" />
+              {t.common.signOut}
+            </DropdownMenuItem>
+          </>
         ) : (
           <DropdownMenuItem className="gap-2" onClick={handleSignIn}>
             <LogIn className="size-4" />

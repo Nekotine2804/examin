@@ -169,6 +169,7 @@ export interface Translations {
     listeningFallbackAudioStrategy: string;
   };
   admin: {
+    manageExams: string;
     title: string;
     subtitle: string;
     createWriting: string;
@@ -391,6 +392,7 @@ export const translations: Record<Language, Translations> = {
       listeningFallbackAudioStrategy: "Review each explanation and replay the audio if available. Notice where the speaker corrected or paraphrased key information.",
     },
     admin: {
+      manageExams: "Manage exams",
       title: "Exam Admin",
       subtitle: "Add Writing, Speaking, Reading, and Listening exams to the database.",
       createWriting: "Create Writing Question",
@@ -611,6 +613,7 @@ export const translations: Record<Language, Translations> = {
       listeningFallbackAudioStrategy: "Xem lại từng giải thích và nghe lại audio nếu có. Chú ý nơi người nói sửa thông tin hoặc paraphrase.",
     },
     admin: {
+      manageExams: "Quản lý đề",
       title: "Quản trị đề thi",
       subtitle: "Thêm đề Writing, Speaking, Reading và Listening vào cơ sở dữ liệu.",
       createWriting: "Tạo câu hỏi Writing",

@@ -21,6 +21,7 @@ import {
   Trash2,
   Check,
   X,
+  Shield,
 } from "lucide-react";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
@@ -87,6 +88,7 @@ function ChatPageInner() {
 
   // Auth state
   const [user, setUser] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // Conversation state
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
@@ -244,6 +246,27 @@ function ChatPageInner() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAdminRole() {
+      if (!user?.id) {
+        setIsAdmin(false);
+        return;
+      }
+
+      const res = await fetch(`/api/profile?userId=${user.id}`);
+      const profile = res.ok ? await res.json() : null;
+      if (!cancelled) setIsAdmin(profile?.role === "admin");
+    }
+
+    loadAdminRole();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   // Onboarding check
   useEffect(() => {
@@ -722,6 +745,18 @@ function ChatPageInner() {
             </div>
 
             <div className="flex items-center gap-2">
+              {isAdmin && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="hidden sm:flex gap-1.5 h-9 rounded-full px-4"
+                  onClick={() => router.push("/admin/exams")}
+                >
+                  <Shield className="size-3.5" />
+                  <span>{t.admin.manageExams}</span>
+                </Button>
+              )}
+
               {activeConversationId && (
                 <>
                   <Button

@@ -19,7 +19,7 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      router.replace(await getPostLoginPath(data.user));
+      router.replace(await getPostLoginPath());
     }
 
     finishLogin();
